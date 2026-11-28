@@ -24,8 +24,8 @@ jobs:
     - name: Download CLDR core.zip
       if: github.ref == 'refs/heads/main'
       run: |
-        wget http://www.unicode.org/Public/cldr/latest/core.zip
-        unzip core.zip
+        wget -q -U "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)" https://www.unicode.org/Public/cldr/latest/core.zip
+        unzip -q core.zip "common/*"
         mv common/main/ ./
         rm -rf data/
 

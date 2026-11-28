@@ -63,7 +63,7 @@ language-codes() {
     PROT=$(awk -F':\/\/' '$2 { print $1 }' <<< "${FILE}")
     case ${PROT} in
         http|https)
-            if curl -L -A "Mozilla/5.0" -o "${SRC}/${COPY}" "${FILE}" > "${SRC}/${COPY}" 2>/dev/null; then
+            if curl -L -A "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)" -o "${SRC}/${COPY}" "${FILE}" > "${SRC}/${COPY}" 2>/dev/null; then
                 SUCCESS=true
             fi
             ;;
