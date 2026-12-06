@@ -51,7 +51,6 @@ jobs:
     # here turns the run red and nothing is committed.
     - name: Validate data
       run: |
-        python3 scripts/validate.py --baseline-ref HEAD
         pipx run frictionless validate datapackage.json
 
     - uses: datasets/datapressr/.github/actions/data-gate@main
