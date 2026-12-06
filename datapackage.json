@@ -174,26 +174,20 @@
             "name": "revGenDate",
             "description": "Revision date of the CLDR locale file (YYYY-MM-DD); empty when not specified in the source XML. Currently always empty.",
             "type": "date",
-            "format": "default",
-            "constraints": {
-              "pattern": "\\d{4}-\\d{2}-\\d{2}"
-            }
+            "format": "default"
           },
           {
             "name": "defs",
             "description": "number of definitions",
             "type": "integer",
             "constraints": {
-              "pattern": "\\d+"
+              "minimum": 0
             }
           },
           {
             "name": "dftLang",
             "description": "1 if CLDR lists this locale as the default content of its language (for example af-ZA), 0 otherwise. A few entries in CLDR's list have no locale file in the core download, so they have no row.",
-            "type": "boolean",
-            "constraints": {
-              "pattern": "[01]"
-            }
+            "type": "boolean"
           },
           {
             "name": "file",
