@@ -38,12 +38,19 @@
           {
             "name": "alpha2",
             "description": "2 letter alpha-2 code",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[a-z]{2}"
+            }
           },
           {
             "name": "English",
             "description": "English name of language",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
           }
         ]
       }
@@ -59,17 +66,28 @@
           {
             "name": "alpha3-b",
             "description": "3 letter alpha-3 bibliographic code",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[a-z]{3}(-[a-z]{3})?"
+            }
           },
           {
             "name": "alpha2",
             "description": "2 letter alpha-2 code",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[a-z]{2}"
+            }
           },
           {
             "name": "English",
             "description": "English name of language",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
           }
         ]
       }
@@ -85,22 +103,35 @@
           {
             "name": "alpha3-b",
             "description": "3 letter alpha-3 bibliographic code",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[a-z]{3}(-[a-z]{3})?"
+            }
           },
           {
             "name": "alpha3-t",
             "description": "3 letter alpha-3 terminologic code (when given)",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "pattern": "[a-z]{3}"
+            }
           },
           {
             "name": "alpha2",
             "description": "2 letter alpha-2 code (when given)",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "pattern": "[a-z]{2}"
+            }
           },
           {
             "name": "English",
             "description": "English name of language",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
           },
           {
             "name": "French",
@@ -121,12 +152,18 @@
           {
             "name": "lang",
             "description": "IANA/Unicode language-tag-extension",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
           },
           {
             "name": "langType",
             "description": "language code (2 or 3 letters, plus the value root)",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
           },
           {
             "name": "territory",
@@ -137,22 +174,34 @@
             "name": "revGenDate",
             "description": "Revision date of the CLDR locale file (YYYY-MM-DD); empty when not specified in the source XML. Currently always empty.",
             "type": "date",
-            "format": "default"
+            "format": "default",
+            "constraints": {
+              "pattern": "\\d{4}-\\d{2}-\\d{2}"
+            }
           },
           {
             "name": "defs",
             "description": "number of definitions",
-            "type": "integer"
+            "type": "integer",
+            "constraints": {
+              "pattern": "\\d+"
+            }
           },
           {
             "name": "dftLang",
             "description": "1 if CLDR lists this locale as the default content of its language (for example af-ZA), 0 otherwise. A few entries in CLDR's list have no locale file in the core download, so they have no row.",
-            "type": "boolean"
+            "type": "boolean",
+            "constraints": {
+              "pattern": "[01]"
+            }
           },
           {
             "name": "file",
             "description": "file-name of the locale descriptor",
-            "type": "string"
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
           }
         ]
       }
@@ -219,7 +268,8 @@
           "minRows": 500,
           "key": "lang"
         }
-      }
+      },
+      "minRatio": 0.9
     }
   }
 }
