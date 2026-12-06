@@ -199,5 +199,27 @@
   "collection": "reference-data",
   "has_solutions": [
     "global-country-region-reference-data"
-  ]
+  ],
+  "upkeep": {
+    "gate": {
+      "resources": {
+        "language-codes": {
+          "minRows": 150,
+          "key": "alpha2"
+        },
+        "language-codes-3b2": {
+          "minRows": 150,
+          "key": "alpha3-b"
+        },
+        "language-codes-full": {
+          "minRows": 400,
+          "key": "alpha3-b"
+        },
+        "ietf-language-tags": {
+          "minRows": 500,
+          "key": "lang"
+        }
+      }
+    }
+  }
 }

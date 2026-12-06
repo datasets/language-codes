@@ -54,6 +54,8 @@ jobs:
         python3 scripts/validate.py --baseline-ref HEAD
         pipx run frictionless validate datapackage.json
 
+    - uses: datasets/datapressr/.github/actions/data-gate@main
+
     # Step 7: Commit and push the changes
     - name: Commit and Push
       run: |
