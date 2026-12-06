@@ -7,6 +7,8 @@ Checks every resource in datapackage.json:
   - every row has the right number of fields
   - the row count is at least MIN_ROWS and at least FLOOR of the row
     count in the baseline git ref (default HEAD, the last committed data)
+  - key values are unique and no more than MAX_REMOVED of the baseline's
+    keys have disappeared
   - per-field patterns and required (non-empty) fields
 
 Exits non-zero on any failure, so the workflow step goes red and nothing
@@ -24,6 +26,7 @@ import sys
 from pathlib import Path
 
 FLOOR = 0.9  # new row count must be >= 90% of the baseline's
+MAX_REMOVED = 0.05  # at most 5% of the baseline's keys may disappear
 
 # Absolute minimums, in case the baseline itself is bad.
 MIN_ROWS = {
@@ -54,7 +57,15 @@ REQUIRED = {
     "language-codes": ["alpha2", "English"],
     "language-codes-3b2": ["alpha3-b", "alpha2", "English"],
     "language-codes-full": ["alpha3-b", "English"],
-    "ietf-language-tags": ["lang", "file"],
+    "ietf-language-tags": ["lang", "langType", "file"],
+}
+
+# Key field per resource: unique, and compared with the baseline.
+KEYS = {
+    "language-codes": "alpha2",
+    "language-codes-3b2": "alpha3-b",
+    "language-codes-full": "alpha3-b",
+    "ietf-language-tags": "lang",
 }
 
 
@@ -109,6 +120,19 @@ def check_resource(res, root, ref):
             errors.append(f"{path}: too many errors, stopping")
             return errors
 
+    key = KEYS.get(name)
+    keys = [dict(zip(fields, r)).get(key) for r in body] if key else []
+    dups = sorted({k for k in keys if keys.count(k) > 1})
+    if dups:
+        errors.append(f"{path}: duplicate {key}: {dups[:10]}")
+
+    # A CLDR file that failed to parse would give a row unlike its filename.
+    if name == "ietf-language-tags":
+        for r in body:
+            rec = dict(zip(fields, r))
+            if rec["file"] != rec["lang"].replace("-", "_") + ".xml":
+                errors.append(f"{path}: lang {rec['lang']!r} does not match file {rec['file']!r}")
+
     n = len(body)
     minimum = MIN_ROWS.get(name, 1)
     if n < minimum:
@@ -118,6 +142,15 @@ def check_resource(res, root, ref):
         b = len(data_rows(base))
         if n < FLOOR * b:
             errors.append(f"{path}: {n} rows, below {FLOOR:.0%} of {b} in {ref}")
+        if key:
+            bh = next(csv.reader(io.StringIO(base)), [])
+            if key in bh:
+                old = {r[bh.index(key)] for r in data_rows(base) if len(r) == len(bh)}
+                removed = sorted(old - set(keys))
+                if removed:
+                    print(f"     {path}: {len(removed)} {key} removed since {ref}: {removed[:10]}")
+                if old and len(removed) > MAX_REMOVED * len(old):
+                    errors.append(f"{path}: {len(removed)} of {len(old)} {key} values removed since {ref}")
     else:
         b = "n/a"
 

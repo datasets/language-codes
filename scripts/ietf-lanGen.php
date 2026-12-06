@@ -29,7 +29,10 @@ fclose($myfile);
 
 foreach(scandir($dir) as $file) if (preg_match('/^(.+)\.xml$/',$file,$m)) {
     $lang = $m[1];
-    $dom->load("$dir/$file");
+    if (!$dom->load("$dir/$file")) {
+        fwrite(STDERR, "Unable to parse $dir/$file\n");
+        exit(1);
+    }
     $xp = new DOMXpath($dom);
     $revGenDate = $xp->evaluate("string(/ldml/identity/generation/@date)");
     $langType   = $xp->evaluate("string(/ldml/identity/language/@type)");
