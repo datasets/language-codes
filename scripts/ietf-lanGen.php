@@ -12,6 +12,10 @@
 
 
 $cldrCore    = json_decode( file_get_contents($cldrCore_js), TRUE );
+if (empty($cldrCore['defaultContent'])) {
+    fwrite(STDERR, "Unable to fetch or parse $cldrCore_js\n");
+    exit(1);
+}
 $cldrCoreDft = array_map( 'strtolower', $cldrCore['defaultContent'] );
 
 $dom = new DOMDocument;

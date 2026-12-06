@@ -63,9 +63,23 @@ language-codes() {
     PROT=$(awk -F':\/\/' '$2 { print $1 }' <<< "${FILE}")
     case ${PROT} in
         http|https)
-            if curl -L -A "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)" -o "${SRC}/${COPY}" "${FILE}" > "${SRC}/${COPY}" 2>/dev/null; then
-                SUCCESS=true
-            fi
+            # loc.gov sits behind Cloudflare, which sometimes rate-limits the
+            # shared GitHub runner IPs (HTTP 429, body "error code: 1015").
+            # --fail makes any HTTP error a failure instead of saving the
+            # error page; retry with backoff; and require the body to look
+            # like the pipe-separated ISO 639-2 list.
+            for WAIT in 0 30 60 120 240; do
+                sleep ${WAIT}
+                if curl --fail --silent --show-error --location --max-time 60 \
+                        -A "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)" \
+                        -o "${SRC}/${COPY}" "${FILE}" \
+                   && [[ $(grep -c '^[^|]*|[^|]*|[^|]*|[^|]*|' "${SRC}/${COPY}") -ge 400 ]]; then
+                    SUCCESS=true
+                    break
+                fi
+                echo "${SELF_NAME}: fetch failed or content invalid: $(head -c 200 "${SRC}/${COPY}" 2>/dev/null)" >&2
+                rm -f "${SRC}/${COPY}"
+            done
             ;;
         "")
             if [[ -f ${FILE} ]] && [[ -r ${FILE} ]] && cp "${FILE}" "${SRC}/${COPY}" 2>/dev/null; then
@@ -80,7 +94,7 @@ language-codes() {
         echo "First 10 lines of source file:"
         head -n 10 "${SRC}/${COPY}"
     else
-        echo "Error: Source file not found or empty."
+        echo "Error: Source file not found or empty." >&2
         exit 1
     fi
 

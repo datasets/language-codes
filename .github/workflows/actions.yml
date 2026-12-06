@@ -18,13 +18,13 @@ jobs:
     steps:
     # Step 1: Checkout the repository
     - name: Checkout repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     # Step 2: Download and unzip the CLDR core.zip
     - name: Download CLDR core.zip
       if: github.ref == 'refs/heads/main'
       run: |
-        wget -q -U "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)" https://www.unicode.org/Public/cldr/latest/core.zip
+        wget -q --tries=5 --waitretry=60 --retry-on-http-error=429,503 -U "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)" https://www.unicode.org/Public/cldr/latest/core.zip
         unzip -q core.zip "common/*"
         mv common/main/ ./
         rm -rf data/
@@ -47,7 +47,14 @@ jobs:
         rm -rf LICENSE
         rm -rf main
 
-    # Step 6: Commit and push the changes
+    # Step 6: Fail closed. Validate the data before committing; a failure
+    # here turns the run red and nothing is committed.
+    - name: Validate data
+      run: |
+        python3 scripts/validate.py --baseline-ref HEAD
+        pipx run frictionless validate datapackage.json
+
+    # Step 7: Commit and push the changes
     - name: Commit and Push
       run: |
         git config --global user.name "GitHub Action"
